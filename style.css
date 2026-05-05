@@ -1,0 +1,182 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background: #eef4fc;
+  color: #103a5e;
+}
+
+.wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 26px;
+  margin: 0 0 15px;
+  color: #1a5d9c;
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  background: #ffffff;
+  padding: 15px;
+  border: 1px solid #b9d2ef;
+  margin-bottom: 20px;
+}
+
+.form div {
+  display: flex;
+  flex-direction: column;
+}
+
+label {
+  font-size: 13px;
+  margin-bottom: 4px;
+  font-weight: bold;
+  color: #2a5f8a;
+}
+
+input, select, button {
+  font-size: 14px;
+  padding: 6px;
+  border: 1px solid #b9cee8;
+  background: white;
+  color: #1a3f5c;
+}
+
+button {
+  background: #d9e6f5;
+  cursor: pointer;
+}
+button:hover {
+  background: #c0d4ee;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 15px;
+}
+
+.game-card {
+  border: 1px solid #b9d2ef;
+  background: white;
+  display: flex;
+  flex-direction: column;
+}
+
+.cover {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  background: #cfdef0;
+}
+
+.card-info {
+  padding: 12px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #0f4c7a;
+}
+
+.genres {
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.genre-tag {
+  display: inline-block;
+  background: #e1edfb;
+  padding: 2px 8px;
+  margin-right: 5px;
+  margin-bottom: 4px;
+  border-radius: 0;
+}
+
+.rating {
+  margin: 8px 0;
+  font-weight: bold;
+}
+
+.details-btn {
+  margin-top: 10px;
+  width: 100%;
+  background: #e1edfb;
+  border: 1px solid #7fa5c9;
+  padding: 6px;
+}
+
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 40px;
+  background: white;
+  border: 1px solid #b9d2ef;
+}
+
+/* Детальная страница */
+.back-button {
+  margin-bottom: 20px;
+  padding: 6px 12px;
+  background: #e1edfb;
+  border: 1px solid #7fa5c9;
+  cursor: pointer;
+}
+
+.detail-page {
+  background: white;
+  border: 1px solid #b9d2ef;
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+.detail-cover {
+  flex: 1;
+  min-width: 200px;
+}
+.detail-cover img {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border: 1px solid #ccc;
+}
+
+.detail-text {
+  flex: 2;
+  min-width: 250px;
+}
+
+.detail-text h2 {
+  margin-top: 0;
+  color: #1a5d9c;
+}
+
+.detail-text p {
+  margin: 12px 0;
+  line-height: 1.4;
+}
+
+.detail-genre {
+  background: #e1edfb;
+  padding: 2px 8px;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+  .detail-page {
+    flex-direction: column;
+  }
+}

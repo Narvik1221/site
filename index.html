@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Каталог игр</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- Вид каталога (карточки) -->
+    <div id="catalogView">
+      <h1>Каталог компьютерных игр</h1>
+
+      <div class="form">
+        <div>
+          <label>Название</label>
+          <input id="search" type="text" placeholder="Введите название" />
+        </div>
+        <div>
+          <label>Жанр</label>
+          <select id="genre"><option value="">Все</option></select>
+        </div>
+        <div>
+          <label>Год</label>
+          <select id="year"><option value="">Все</option></select>
+        </div>
+        <div>
+          <label>Страна</label>
+          <select id="country"><option value="">Все</option></select>
+        </div>
+        <div>
+          <label>Рейтинг от <span id="ratingValue">0</span>%</label>
+          <input id="rating" type="range" min="0" max="100" value="0" />
+        </div>
+        <div>
+          <button id="reset" type="button">Сброс</button>
+        </div>
+      </div>
+
+      <p>Найдено игр: <strong id="count">0</strong></p>
+
+      <div id="catalogContainer" class="cards-grid"></div>
+    </div>
+
+    <!-- Вид детальной страницы -->
+    <div id="detailsView" style="display: none;">
+      <button id="backToCatalog" class="back-button">Назад к списку</button>
+      <div id="detailsContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // ----- Данные игр -----
+    const games = [
+      { title: "BeamNG.drive", genres: ["Гонки", "Симуляторы"], year: 2015, date: "29 мая 2015", country: "Германия", rating: 96.44, cover: "assets/covers/image1.png", developer: "BeamNG GmbH", description: "Физический симулятор автомобилей." },
+      { title: "CarX Street", genres: ["Гонки", "Симуляторы", "Спорт"], year: 2024, date: "29 авг. 2024", country: "Россия", rating: 75, cover: "assets/covers/image2.png", developer: "CarX Technologies", description: "Уличные гонки с тюнингом." },
+      { title: "Forza Horizon 4", genres: ["Гонки"], year: 2021, date: "9 мар. 2021", country: "Англия", rating: 97, cover: "assets/covers/image3.png", developer: "Playground Games", description: "Открытый мир, смена сезонов." },
+      { title: "Drive Beyond Horizons", genres: ["Экшены", "Приключенческие игры", "Симуляторы"], year: 2025, date: "24 мар. 2025", country: "США", rating: 78, cover: "assets/covers/image4.png", developer: "Nexus Studio", description: "Путешествия на внедорожниках." },
+      { title: "Euro Truck Simulator 2", genres: ["Симуляторы"], year: 2012, date: "18 окт. 2012", country: "Чехия", rating: 96.56, cover: "assets/covers/image5.png", developer: "SCS Software", description: "Симулятор дальнобойщика по Европе." },
+      { title: "Teardown", genres: ["Экшены", "Симуляторы", "Стратегии"], year: 2022, date: "21 апр. 2022", country: "Швеция", rating: 94.48, cover: "assets/covers/image6.png", developer: "Tuxedo Labs", description: "Разрушаемое окружение, физика." },
+      { title: "Snow Runner", genres: ["Симуляторы", "Открытый мир"], year: 2020, date: "28 апр. 2020", country: "США", rating: 88.63, cover: "assets/covers/image7.png", developer: "Saber Interactive", description: "Бездорожье и грузовики." },
+      { title: "Grand Theft Auto V Legacy", genres: ["Экшены", "Приключенческие игры", "Открытый мир"], year: 2013, date: "17 сент. 2013", country: "Шотландия", rating: 88, cover: "assets/covers/image8.png", developer: "Rockstar North", description: "Криминальный экшен с огромным миром." },
+      { title: "The Forest", genres: ["Экшены", "Приключенческие игры"], year: 2018, date: "30 апр. 2018", country: "Канада", rating: 94.74, cover: "assets/covers/image9.png", developer: "Endnight Games", description: "Выживание на острове с мутантами." },
+      { title: "Metro 2033 Redux", genres: ["Экшены"], year: 2014, date: "29 авг. 2014", country: "Мальта", rating: 88, cover: "assets/covers/image10.png", developer: "4A Games", description: "Постапокалиптический шутер." },
+      { title: "Mafia II", genres: ["Экшены", "Шутеры"], year: 2007, date: "22 авг. 2007", country: "Чехия", rating: 77, cover: "assets/covers/image11.png", developer: "Illusion Softworks", description: "Криминальная драма." },
+      { title: "Call of Duty Black Ops", genres: ["Шутеры"], year: 2010, date: "09 ноя. 2010", country: "США", rating: 84, cover: "assets/covers/image12.png", developer: "Treyarch", description: "Шутер про Холодную войну." },
+      { title: "Pacific Drive", genres: ["Экшены", "Приключенческие игры", "Симуляторы"], year: 2024, date: "22 фев. 2024", country: "США", rating: 82, cover: "assets/covers/image13.png", developer: "Ironwood Studios", description: "Рогалик на машине." },
+      { title: "Forts", genres: ["Экшены", "Стратегии"], year: 2017, date: "19 апр. 2017", country: "Австралия", rating: 89.98, cover: "assets/covers/image14.png", developer: "EarthWork Games", description: "Строительство фортов и стрельба." },
+      { title: "Russian Fishing 4", genres: ["Приключенческие игры", "Симуляторы", "Спорт"], year: 2021, date: "10 ноя. 2021", country: "Россия", rating: 58.4, cover: "assets/covers/image15.png", developer: "Russian Fishing Studio", description: "Симулятор рыбалки." }
+    ];
+
+    // индекс для поиска
+    games.forEach((game, idx) => {
+      game.id = idx;
+      game.searchText = (game.title + " " + game.genres.join(" ") + " " + game.year + " " + game.country + " " + game.developer).toLowerCase();
+    });
+
+    // ----- DOM -----
+    const catalogView = document.getElementById('catalogView');
+    const detailsView = document.getElementById('detailsView');
+    const catalogContainer = document.getElementById('catalogContainer');
+    const search = document.getElementById('search');
+    const genre = document.getElementById('genre');
+    const year = document.getElementById('year');
+    const country = document.getElementById('country');
+    const rating = document.getElementById('rating');
+    const ratingValue = document.getElementById('ratingValue');
+    const countSpan = document.getElementById('count');
+    const resetBtn = document.getElementById('reset');
+    const backBtn = document.getElementById('backToCatalog');
+    const detailsContent = document.getElementById('detailsContent');
+
+    // заполнение выпадающих списков
+    const genreSet = new Set(), yearSet = new Set(), countrySet = new Set();
+    games.forEach(g => { g.genres.forEach(gn => genreSet.add(gn)); yearSet.add(g.year); countrySet.add(g.country); });
+    [...genreSet].sort((a,b)=>a.localeCompare(b)).forEach(v => { let opt = document.createElement('option'); opt.value=v; opt.text=v; genre.appendChild(opt); });
+    [...yearSet].sort((a,b)=>b-a).forEach(v => { let opt = document.createElement('option'); opt.value=v; opt.text=v; year.appendChild(opt); });
+    [...countrySet].sort((a,b)=>a.localeCompare(b)).forEach(v => { let opt = document.createElement('option'); opt.value=v; opt.text=v; country.appendChild(opt); });
+
+    // заглушка для изображений
+    function imgError(img) { img.onerror = null; img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23b8d0ff'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23336699'%3E%3C/text%3E%3C/svg%3E"; }
+
+    // рендер каталога
+    function renderCatalog() {
+      const text = search.value.trim().toLowerCase();
+      const minRating = Number(rating.value);
+      ratingValue.textContent = minRating;
+      const filtered = games.filter(game => {
+        return (!text || game.searchText.includes(text)) &&
+               (!genre.value || game.genres.includes(genre.value)) &&
+               (!year.value || game.year == year.value) &&
+               (!country.value || game.country === country.value) &&
+               (game.rating >= minRating);
+      });
+      countSpan.textContent = filtered.length;
+      catalogContainer.innerHTML = '';
+      if(filtered.length === 0) {
+        catalogContainer.innerHTML = '<div class="empty">Ничего не найдено</div>';
+        return;
+      }
+      filtered.forEach(game => {
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        const genresHtml = game.genres.map(g => `<span class="genre-tag">${g}</span>`).join('');
+        card.innerHTML = `
+          <img class="cover" src="${game.cover}" onerror="imgError(this)" alt="${game.title}">
+          <div class="card-info">
+            <div class="title">${escapeHtml(game.title)}</div>
+            <div class="genres">${genresHtml}</div>
+            <div class="rating">Рейтинг: ${game.rating.toFixed(1)}%</div>
+            <button class="details-btn" data-id="${game.id}">Подробнее</button>
+          </div>
+        `;
+        catalogContainer.appendChild(card);
+      });
+      document.querySelectorAll('.details-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(btn.getAttribute('data-id'));
+          showDetails(id);
+        });
+      });
+    }
+
+    // показ детальной страницы
+    function showDetails(gameId) {
+      const game = games.find(g => g.id === gameId);
+      if(!game) return;
+      const genresHtml = game.genres.map(g => `<span class="detail-genre">${g}</span>`).join('');
+      detailsContent.innerHTML = `
+        <div class="detail-page">
+          <div class="detail-cover">
+            <img src="${game.cover}" onerror="imgError(this)" alt="${game.title}">
+          </div>
+          <div class="detail-text">
+            <h2>${escapeHtml(game.title)}</h2>
+            <p><strong>Жанры:</strong> ${genresHtml}</p>
+            <p><strong>Дата выхода:</strong> ${game.date}</p>
+            <p><strong>Год:</strong> ${game.year}</p>
+            <p><strong>Страна:</strong> ${game.country}</p>
+            <p><strong>Разработчик:</strong> ${game.developer}</p>
+            <p><strong>Рейтинг:</strong> ${game.rating.toFixed(1)}%</p>
+            <p><strong>Описание:</strong> ${game.description}</p>
+          </div>
+        </div>
+      `;
+      catalogView.style.display = 'none';
+      detailsView.style.display = 'block';
+      window.history.pushState({ gameId: game.id }, '', `?game=${game.id}`);
+      document.title = `${game.title} — подробно`;
+    }
+
+    function backToCatalog() {
+      catalogView.style.display = 'block';
+      detailsView.style.display = 'none';
+      window.history.pushState({}, '', window.location.pathname);
+      document.title = 'Каталог компьютерных игр';
+      renderCatalog();
+    }
+
+    window.addEventListener('popstate', (e) => {
+      if(e.state && e.state.gameId !== undefined) {
+        showDetails(e.state.gameId);
+      } else {
+        catalogView.style.display = 'block';
+        detailsView.style.display = 'none';
+        renderCatalog();
+      }
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>]/g, function(m) {
+        if(m === '&') return '&amp;';
+        if(m === '<') return '&lt;';
+        if(m === '>') return '&gt;';
+        return m;
+      });
+    }
+
+    window.imgError = imgError;
+    search.addEventListener('input', renderCatalog);
+    genre.addEventListener('change', renderCatalog);
+    year.addEventListener('change', renderCatalog);
+    country.addEventListener('change', renderCatalog);
+    rating.addEventListener('input', renderCatalog);
+    resetBtn.addEventListener('click', () => {
+      search.value = '';
+      genre.value = '';
+      year.value = '';
+      country.value = '';
+      rating.value = 0;
+      renderCatalog();
+    });
+    backBtn.addEventListener('click', backToCatalog);
+
+    // начальная загрузка или проверка URL
+    const urlGame = new URLSearchParams(window.location.search).get('game');
+    if(urlGame !== null) showDetails(parseInt(urlGame));
+    else renderCatalog();
+  </script>
+</body>
+</html>
